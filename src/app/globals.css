@@ -14,13 +14,15 @@
   --teal-deep: #0b8799;
   --border-light: #e3ecee;
   --border-dark: rgba(255, 255, 255, 0.12);
-  --font-main: var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @theme inline {
   --color-background: var(--bg-white);
   --color-foreground: var(--text-dark);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
   --font-mono: var(--font-inter);
 }
 
@@ -33,24 +35,35 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 84px;
+    scroll-padding-top: 88px;
+    accent-color: var(--teal-deep);
   }
 
   body {
     margin: 0;
     background-color: var(--bg-obsidian);
     color: var(--text-dark);
-    font-family: var(--font-main);
+    font-family: var(--font-body);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
   }
 
   button,
   input,
   select,
   textarea {
-    font: inherit;
+    font-family: inherit;
   }
 
   a {
@@ -59,7 +72,8 @@
   }
 
   button,
-  a {
+  a,
+  [role="button"] {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
@@ -75,15 +89,18 @@
   }
 }
 
+/* Layout Container */
 .clinic-container {
   width: min(1220px, calc(100% - 40px));
   margin-inline: auto;
 }
 
+/* Section Eyebrows */
 .eyebrow-cyan {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -95,6 +112,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -102,6 +120,7 @@
   color: var(--teal-deep);
 }
 
+/* Primary Cyan CTA Button */
 .btn-cyan {
   display: inline-flex;
   align-items: center;
@@ -110,22 +129,29 @@
   border-radius: 999px;
   background-color: var(--cyan);
   color: #061317;
+  font-family: var(--font-heading);
   font-weight: 700;
   border: 1px solid var(--cyan);
   transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn-cyan:hover {
+.btn-cyan:hover:not(:disabled) {
   background-color: var(--cyan-hover);
   border-color: var(--cyan-hover);
   transform: translateY(-1px);
   box-shadow: 0 10px 26px rgba(34, 229, 229, 0.28);
 }
 
-.btn-cyan:active {
+.btn-cyan:active:not(:disabled) {
   transform: translateY(0);
 }
 
+.btn-cyan:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Secondary Glass CTA Button */
 .btn-dark-glass {
   display: inline-flex;
   align-items: center;
@@ -134,21 +160,27 @@
   border-radius: 999px;
   background-color: rgba(13, 29, 34, 0.8);
   color: #ffffff;
+  font-family: var(--font-heading);
   font-weight: 600;
   border: 1px solid rgba(255, 255, 255, 0.22);
   backdrop-filter: blur(8px);
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
-.btn-dark-glass:hover {
+.btn-dark-glass:hover:not(:disabled) {
   border-color: var(--cyan);
   background-color: rgba(20, 44, 52, 0.95);
   transform: translateY(-1px);
 }
 
+.btn-dark-glass:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Form Controls */
 .clinical-input {
   width: 100%;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #dbe6ea;
   background-color: #f8fbfc;
   color: var(--text-dark);
@@ -179,5 +211,17 @@
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
+  iframe,
+  button {
+    display: none !important;
   }
 }
