@@ -1,6 +1,12 @@
+
 "use client";
 
-import { useEffect, useState, type FormEvent, type SyntheticEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type SyntheticEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -32,15 +38,35 @@ const CLINIC_PHONE = "+918057513449";
 const CLINIC_PHONE_DISPLAY = "+91 80575 13449";
 const CLINIC_WHATSAPP = "918057513449";
 const CLINIC_EMAIL = "dribu80@gmail.com";
+const CLINIC_TIME_ZONE = "Asia/Kolkata";
 
 function applyFallbackImage(
   event: SyntheticEvent<HTMLImageElement>,
   fallbackUrl: string
 ) {
   const img = event.currentTarget;
+
   if (img.dataset.fallbackApplied) return;
+
   img.dataset.fallbackApplied = "true";
   img.src = fallbackUrl;
+}
+
+function getIndiaDate(offsetDays = 0) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: CLINIC_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+
+  const date = new Date(Date.UTC(year, month - 1, day + offsetDays));
+
+  return date.toISOString().split("T")[0];
 }
 
 const dentalSchema = {
@@ -50,7 +76,6 @@ const dentalSchema = {
   telephone: "+91-80575-13449",
   email: "dribu80@gmail.com",
   url: "https://familydentalcareherbertpur.in",
-  priceRange: "₹₹",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Dehradun Road, near Punjab & Sind Bank",
@@ -59,17 +84,16 @@ const dentalSchema = {
     postalCode: "248142",
     addressCountry: "IN",
   },
-  areaServed: ["Herbertpur", "Vikasnagar", "Paonta Sahib", "Selaqui", "Dehradun"],
   employee: [
     {
       "@type": "Physician",
       name: "Dr. Ibrahim",
-      jobTitle: "Dental Surgeon (BDS, MDS)",
+      jobTitle: "Dental Surgeon",
     },
     {
       "@type": "Physician",
       name: "Dr. Ishrat Jahan",
-      jobTitle: "Dental Surgeon (BDS)",
+      jobTitle: "Dental Surgeon",
     },
   ],
   openingHoursSpecification: [
@@ -212,7 +236,7 @@ const FEATURED_SERVICES = [
       "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80",
     imageAlt: "General dental checkup and oral examination",
     description:
-      "Comprehensive oral examinations, tooth-colored fillings, digital X-rays, and prompt toothache relief.",
+      "Oral examinations, dental fillings, dental X-rays, and toothache treatment.",
     color: "bg-cyan-50 text-cyan-700 border-cyan-100",
   },
   {
@@ -223,35 +247,35 @@ const FEATURED_SERVICES = [
     image: "/images/treatments/teeth-cleaning.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Ultrasonic teeth scaling and stain polishing",
+    imageAlt: "Dental teeth cleaning",
     description:
-      "Ultrasonic scaling, stain polishing, and preventive fluoride care for healthy gums and fresh breath.",
+      "Teeth cleaning, polishing, and preventive dental care.",
     color: "bg-teal-50 text-teal-700 border-teal-100",
   },
   {
     icon: ShieldCheck,
     title: "Root Canal Treatment",
     treatment: "Root Canal Treatment (RCT)",
-    tag: "Save Natural Teeth",
+    tag: "Restorative Care",
     image: "/images/treatments/root-canal.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Root canal therapy and ceramic crown restoration",
+    imageAlt: "Dental treatment",
     description:
-      "Gentle root canal therapy and durable ceramic crowns to restore infected or damaged teeth.",
+      "Root canal treatment and restorative dental procedures.",
     color: "bg-sky-50 text-sky-700 border-sky-100",
   },
   {
     icon: AlignCenter,
     title: "Braces & Orthodontics",
     treatment: "Metal Braces",
-    tag: "MDS Orthodontic Care",
+    tag: "Orthodontic Care",
     image: "/images/treatments/braces.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Orthodontic braces and teeth alignment",
+    imageAlt: "Orthodontic braces",
     description:
-      "Metal braces, ceramic braces, and clear aligners to straighten teeth and correct bite alignment.",
+      "Metal braces, ceramic braces, and clear aligners.",
     color: "bg-indigo-50 text-indigo-700 border-indigo-100",
   },
   {
@@ -262,22 +286,22 @@ const FEATURED_SERVICES = [
     image: "/images/treatments/cosmetic-dentistry.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Cosmetic veneers, whitening, and smile designing",
+    imageAlt: "Cosmetic dental care",
     description:
-      "Professional teeth whitening, veneers, and smile designing tailored to your natural facial aesthetics.",
+      "Teeth whitening, veneers, and smile designing.",
     color: "bg-rose-50 text-rose-700 border-rose-100",
   },
   {
     icon: Activity,
     title: "Dental Implants",
     treatment: "Single Tooth Implant",
-    tag: "Permanent Replacement",
+    tag: "Tooth Replacement",
     image: "/images/treatments/dental-implants.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=900&q=80",
-    imageAlt: "Confident smile after dental implant restoration",
+    imageAlt: "Dental implant treatment",
     description:
-      "Single, multiple, and full-mouth dental implant solutions designed to look and function like natural teeth.",
+      "Single, multiple, and full-mouth dental implant treatment options.",
     color: "bg-amber-50 text-amber-700 border-amber-100",
   },
 ];
@@ -287,46 +311,46 @@ const WHY_CHOOSE_FEATURES = [
     icon: HeartHandshake,
     title: "Patient-First Approach",
     description:
-      "Calm, respectful consultations designed to ease dental anxiety for children, adults, and seniors.",
+      "Consultations designed to help children, adults, and seniors discuss their dental concerns.",
   },
   {
     icon: ShieldCheck,
     title: "Clear Treatment Guidance",
     description:
-      "Transparent explanations of your diagnosis, available procedures, timelines, and expected costs.",
+      "Understand your diagnosis, available procedures, and treatment options.",
   },
   {
     icon: ClipboardCheck,
-    title: "Specialist-Led Care",
+    title: "Qualified Dental Doctors",
     description:
-      "Dedicated Implant & Orthodontic center led by qualified MDS and BDS dental surgeons.",
+      "Consult Dr. Ibrahim (BDS, MDS) and Dr. Ishrat Jahan (BDS).",
   },
   {
     icon: Sparkles,
-    title: "Strict Sterilization",
+    title: "Dental Care Under One Roof",
     description:
-      "Autoclave sterilization protocols and hygienic clinical standards for every patient visit.",
+      "Explore a range of general, preventive, restorative, and orthodontic treatments.",
   },
 ];
 
 const GALLERY_HIGHLIGHTS = [
   {
-    title: "Modern Dental Operatory",
-    subtitle: "Equipped for gentle, precise clinical care",
+    title: "Dental Treatment Room",
+    subtitle: "A look at the dental care environment",
     image: "/images/gallery/images/operatory.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Patient Consultation Suite",
-    subtitle: "Comfortable, transparent treatment planning",
+    title: "Patient Consultation",
+    subtitle: "Discussing dental concerns and treatment options",
     image: "/images/gallery/images/consultation.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80",
   },
   {
-    title: "Implant & Orthodontic Setup",
-    subtitle: "Specialized care under one roof in Herbertpur",
+    title: "Dental Care",
+    subtitle: "Implant and orthodontic treatment options",
     image: "/images/gallery/images/implant-setup.jpg",
     fallbackImage:
       "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=900&q=80",
@@ -337,7 +361,7 @@ const FAQ_ITEMS = [
   {
     question: "How can I request a dental appointment?",
     answer:
-      "You can submit the appointment request form on this page. It will open WhatsApp with your details so you can send your request to our clinic. You can also call us at +91 80575 13449.",
+      "Submit the appointment request form on this page. It will open WhatsApp with your details so you can send your request to our clinic. You can also call us at +91 80575 13449.",
   },
   {
     question: "What are the clinic opening hours?",
@@ -378,12 +402,24 @@ type ClinicStatus = {
 };
 
 function getClinicStatus(): ClinicStatus {
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes();
-  const morningOpen = 9 * 60 + 30; // 9:30 AM
-  const lunchStart = 14 * 60; // 2:00 PM
-  const afternoonOpen = 15 * 60; // 3:00 PM
-  const eveningClose = 17 * 60; // 5:00 PM
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: CLINIC_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+
+  const hours = Number(parts.find((part) => part.type === "hour")?.value);
+  const minutesPart = Number(
+    parts.find((part) => part.type === "minute")?.value
+  );
+
+  const minutes = hours * 60 + minutesPart;
+
+  const morningOpen = 9 * 60 + 30;
+  const lunchStart = 14 * 60;
+  const afternoonOpen = 15 * 60;
+  const eveningClose = 17 * 60;
 
   if (minutes >= morningOpen && minutes < lunchStart) {
     return {
@@ -392,6 +428,7 @@ function getClinicStatus(): ClinicStatus {
       isOpen: true,
     };
   }
+
   if (minutes >= lunchStart && minutes < afternoonOpen) {
     return {
       label: "Lunch Break",
@@ -399,6 +436,7 @@ function getClinicStatus(): ClinicStatus {
       isOpen: false,
     };
   }
+
   if (minutes >= afternoonOpen && minutes < eveningClose) {
     return {
       label: "Open Now",
@@ -406,6 +444,7 @@ function getClinicStatus(): ClinicStatus {
       isOpen: true,
     };
   }
+
   return {
     label: "Closed Now",
     sublabel: "Opens 9:30 AM (Open 7 Days)",
@@ -432,15 +471,17 @@ export default function Home() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const now = new Date();
-    const localNow = new Date(
-      now.getTime() - now.getTimezoneOffset() * 60000
-    );
-    const localTomorrow = new Date(localNow.getTime() + 86400000);
+    const updateClinicInformation = () => {
+      setTodayDate(getIndiaDate());
+      setTomorrowDate(getIndiaDate(1));
+      setClinicStatus(getClinicStatus());
+    };
 
-    setTodayDate(localNow.toISOString().split("T")[0]);
-    setTomorrowDate(localTomorrow.toISOString().split("T")[0]);
-    setClinicStatus(getClinicStatus());
+    updateClinicInformation();
+
+    const interval = window.setInterval(updateClinicInformation, 60000);
+
+    return () => window.clearInterval(interval);
   }, []);
 
   function handleSelectTreatment(treatment: string, doctor = "") {
@@ -452,6 +493,7 @@ export default function Home() {
 
     document.getElementById("appointment")?.scrollIntoView({
       behavior: "smooth",
+      block: "start",
     });
   }
 
@@ -527,10 +569,10 @@ Please confirm whether this date and time are available. Thank you.`;
         <div className="absolute inset-y-0 right-0 -z-10 hidden w-[56%] md:block">
           <img
             src="/images/hero-clinic.jpg"
-            alt="Modern dental treatment room at Family Dental Care Herbertpur"
-            onError={(e) =>
+            alt="Dental treatment room"
+            onError={(event) =>
               applyFallbackImage(
-                e,
+                event,
                 "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1400&q=85"
               )
             }
@@ -540,8 +582,8 @@ Please confirm whether this date and time are available. Thank you.`;
           <div className="absolute inset-0 bg-gradient-to-t from-[#071013] via-transparent to-[#071013]/30" />
         </div>
 
-        <div className="clinic-container relative grid min-h-[590px] items-center gap-12 py-14 md:min-h-[650px] md:grid-cols-12 md:py-22">
-          <div className="max-w-2xl md:col-span-7">
+        <div className="clinic-container relative grid min-w-0 items-center gap-10 py-14 sm:gap-12 sm:py-16 md:min-h-[650px] md:grid-cols-12 md:py-20">
+          <div className="min-w-0 max-w-2xl md:col-span-7">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="eyebrow-cyan">
                 FAMILY DENTAL CARE · HERBERTPUR
@@ -550,7 +592,7 @@ Please confirm whether this date and time are available. Thank you.`;
               {clinicStatus && (
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-200 backdrop-blur-sm">
                   <span
-                    className={`h-2 w-2 rounded-full ${
+                    className={`h-2 w-2 shrink-0 rounded-full ${
                       clinicStatus.isOpen
                         ? "animate-pulse bg-emerald-400"
                         : "bg-amber-400"
@@ -561,7 +603,7 @@ Please confirm whether this date and time are available. Thank you.`;
               )}
             </div>
 
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[62px]">
+            <h1 className="mt-5 break-words text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[62px]">
               Smile, Our
               <span className="block text-[#22e5e5]">Priority.</span>
             </h1>
@@ -571,14 +613,13 @@ Please confirm whether this date and time are available. Thank you.`;
               <strong className="font-semibold text-white">
                 Implant &amp; Orthodontic Center, Herbertpur
               </strong>
-              . Personalized treatments for children, adults, and families—open
-              all seven days.
+              . Personalized dental care for children, adults, and families.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap">
               <a
                 href="#appointment"
-                className="btn-cyan px-6 py-3.5 text-sm shadow-lg shadow-cyan-500/20"
+                className="btn-cyan inline-flex min-h-12 w-full justify-center px-6 py-3.5 text-sm shadow-lg shadow-cyan-500/20 min-[420px]:w-auto"
               >
                 Book Appointment
                 <ArrowRight size={17} />
@@ -586,45 +627,53 @@ Please confirm whether this date and time are available. Thank you.`;
 
               <a
                 href={`tel:${CLINIC_PHONE}`}
-                className="btn-dark-glass px-6 py-3.5 text-sm"
+                className="btn-dark-glass inline-flex min-h-12 w-full justify-center px-6 py-3.5 text-sm min-[420px]:w-auto"
               >
                 <Phone size={16} className="text-[#22e5e5]" />
                 {CLINIC_PHONE_DISPLAY}
               </a>
             </div>
 
-            <div className="mt-11 grid max-w-lg grid-cols-3 gap-4 border-t border-white/10 pt-6">
-              <div>
-                <Award className="mb-1.5 text-[#22e5e5]" size={22} />
-                <p className="text-xs font-bold text-white">BDS &amp; MDS Care</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  Specialist dentists
-                </p>
+            <div className="mt-10 grid max-w-lg grid-cols-1 gap-5 border-t border-white/10 pt-6 min-[420px]:grid-cols-3 min-[420px]:gap-3 sm:mt-11 sm:gap-4">
+              <div className="flex items-center gap-3 min-[420px]:block">
+                <Award className="shrink-0 text-[#22e5e5] min-[420px]:mb-1.5" size={22} />
+                <div>
+                  <p className="text-xs font-bold text-white">BDS &amp; MDS Doctors</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Qualified dental doctors
+                  </p>
+                </div>
               </div>
-              <div>
-                <Sparkles className="mb-1.5 text-[#22e5e5]" size={22} />
-                <p className="text-xs font-bold text-white">44+ Treatments</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  Implants to braces
-                </p>
+
+              <div className="flex items-center gap-3 min-[420px]:block">
+                <Sparkles className="shrink-0 text-[#22e5e5] min-[420px]:mb-1.5" size={22} />
+                <div>
+                  <p className="text-xs font-bold text-white">44+ Treatments</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Multiple treatment options
+                  </p>
+                </div>
               </div>
-              <div>
-                <Users className="mb-1.5 text-[#22e5e5]" size={22} />
-                <p className="text-xs font-bold text-white">Open 7 Days</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  Mon – Sun visits
-                </p>
+
+              <div className="flex items-center gap-3 min-[420px]:block">
+                <Users className="shrink-0 text-[#22e5e5] min-[420px]:mb-1.5" size={22} />
+                <div>
+                  <p className="text-xs font-bold text-white">Open 7 Days</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Monday – Sunday
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="hidden items-center justify-end md:col-span-5 md:flex">
-            <div className="w-full max-w-sm rounded-3xl border border-cyan-300/20 bg-[#0c2026]/85 p-7 shadow-2xl backdrop-blur-xl">
-              <div className="flex items-center justify-between">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-300/25 bg-cyan-300/10 text-[#22e5e5]">
+          <div className="hidden min-w-0 items-center justify-end md:col-span-5 md:flex">
+            <div className="w-full max-w-sm rounded-3xl border border-cyan-300/20 bg-[#0c2026]/85 p-6 shadow-2xl backdrop-blur-xl lg:p-7">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-cyan-300/25 bg-cyan-300/10 text-[#22e5e5]">
                   <Smile size={32} />
                 </div>
-                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold text-[#22e5e5]">
+                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-center text-[11px] font-bold text-[#22e5e5]">
                   7 DAYS OPEN
                 </span>
               </div>
@@ -632,21 +681,22 @@ Please confirm whether this date and time are available. Thank you.`;
               <p className="mt-5 text-[11px] font-bold tracking-[0.18em] text-[#22e5e5]">
                 IMPLANT &amp; ORTHODONTIC CENTER
               </p>
+
               <h2 className="mt-2 text-2xl font-extrabold leading-snug">
                 Complete Dental Care Under One Roof
               </h2>
+
               <p className="mt-2.5 text-sm leading-6 text-slate-300">
-                Dehradun Road, near Punjab &amp; Sind Bank, Herbertpur. Quick
-                WhatsApp booking confirmation.
+                Dehradun Road, near Punjab &amp; Sind Bank, Herbertpur.
               </p>
 
-              <div className="mt-5 space-y-2 rounded-2xl border border-white/10 bg-black/25 p-3.5 text-xs">
-                <div className="flex items-center justify-between text-slate-300">
-                  <span>Morning Shift</span>
+              <div className="mt-5 space-y-3 rounded-2xl border border-white/10 bg-black/25 p-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-slate-300">
+                  <span>Morning Session</span>
                   <span className="font-bold text-white">9:30 AM – 2:00 PM</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
-                  <span>Afternoon Shift</span>
+                <div className="flex flex-wrap items-center justify-between gap-1 text-slate-300">
+                  <span>Afternoon Session</span>
                   <span className="font-bold text-white">3:00 PM – 5:00 PM</span>
                 </div>
               </div>
@@ -661,40 +711,42 @@ Please confirm whether this date and time are available. Thank you.`;
           </div>
         </div>
 
-        {/* Bottom Clinic Info Strip */}
+        {/* CLINIC INFORMATION */}
         <div className="border-t border-white/10 bg-white/[0.03]">
-          <div className="clinic-container grid gap-4 py-4.5 sm:grid-cols-3">
-            <div className="flex items-center gap-3">
+          <div className="clinic-container grid gap-5 py-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+            <div className="flex min-w-0 items-center gap-3">
               <Clock size={20} className="shrink-0 text-[#22e5e5]" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-white">
                   {clinicStatus ? clinicStatus.label : "Clinic Hours"}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs leading-5 text-slate-400">
                   {clinicStatus
                     ? clinicStatus.sublabel
                     : "9:30 AM – 5:00 PM (Lunch 2–3 PM)"}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+
+            <div className="flex min-w-0 items-center gap-3">
               <CalendarDays size={20} className="shrink-0 text-[#22e5e5]" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-white">
                   Open All Seven Days
                 </p>
-                <p className="text-xs text-slate-400">
-                  Monday – Sunday · Walk-ins &amp; Appointments
+                <p className="text-xs leading-5 text-slate-400">
+                  Monday – Sunday
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+
+            <div className="flex min-w-0 items-center gap-3 sm:col-span-2 lg:col-span-1">
               <MapPin size={20} className="shrink-0 text-[#22e5e5]" />
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-white">
                   Dehradun Road, Herbertpur
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs leading-5 text-slate-400">
                   Near Punjab &amp; Sind Bank, 248142
                 </p>
               </div>
@@ -704,8 +756,8 @@ Please confirm whether this date and time are available. Thank you.`;
       </section>
 
       {/* FEATURED TREATMENTS */}
-      <section id="treatments" className="bg-white py-16 md:py-22">
-        <div className="clinic-container">
+      <section id="treatments" className="bg-white py-14 sm:py-16 md:py-22">
+        <div className="clinic-container min-w-0">
           <div className="mx-auto max-w-2xl text-center">
             <span className="eyebrow-teal">OUR DENTAL SERVICES</span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0c1b22] sm:text-4xl">
@@ -713,43 +765,42 @@ Please confirm whether this date and time are available. Thank you.`;
               <span className="text-[#0b8799]">Under One Roof</span>
             </h2>
             <p className="mt-3.5 text-sm leading-7 text-[#5b6f78] sm:text-base">
-              Select any treatment below to pre-fill your appointment request
-              instantly.
+              Select any treatment below to pre-fill your appointment request.
             </p>
           </div>
 
-          <div className="mt-11 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-11 lg:grid-cols-3">
             {FEATURED_SERVICES.map((service) => {
               const Icon = service.icon;
 
               return (
                 <article
                   key={service.title}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] transition-all duration-200 hover:-translate-y-1 hover:border-[#22b8c7] hover:bg-white hover:shadow-xl"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] transition-all duration-200 hover:-translate-y-1 hover:border-[#22b8c7] hover:bg-white hover:shadow-xl"
                 >
-                  <div className="relative h-44 w-full overflow-hidden bg-slate-100">
+                  <div className="relative h-48 w-full overflow-hidden bg-slate-100 sm:h-44">
                     <img
                       src={service.image}
                       alt={service.imageAlt}
                       loading="lazy"
-                      onError={(e) =>
-                        applyFallbackImage(e, service.fallbackImage)
+                      onError={(event) =>
+                        applyFallbackImage(event, service.fallbackImage)
                       }
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
-                    <span className="absolute top-3 right-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#0c1b22] shadow-xs backdrop-blur-xs">
+                    <span className="absolute right-3 top-3 max-w-[85%] rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#0c1b22] shadow-sm backdrop-blur-sm">
                       {service.tag}
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-center gap-3">
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <div className="flex min-w-0 items-center gap-3">
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${service.color}`}
                       >
                         <Icon size={20} />
                       </div>
-                      <h3 className="text-lg font-bold text-[#0c1b22]">
+                      <h3 className="min-w-0 break-words text-base font-bold text-[#0c1b22] sm:text-lg">
                         {service.title}
                       </h3>
                     </div>
@@ -761,7 +812,7 @@ Please confirm whether this date and time are available. Thank you.`;
                     <button
                       type="button"
                       onClick={() => handleSelectTreatment(service.treatment)}
-                      className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#0b8799] transition-all group-hover:gap-3"
+                      className="mt-5 inline-flex min-h-10 items-center gap-2 self-start text-left text-sm font-bold text-[#0b8799] transition-all group-hover:gap-3"
                     >
                       Book {service.title} <ArrowRight size={16} />
                     </button>
@@ -771,18 +822,18 @@ Please confirm whether this date and time are available. Thank you.`;
             })}
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#dce9ec] bg-[#f5fafb] p-6 sm:flex-row">
-            <div>
+          <div className="mt-9 flex min-w-0 flex-col justify-between gap-4 rounded-2xl border border-[#dce9ec] bg-[#f5fafb] p-5 sm:mt-10 sm:p-6 lg:flex-row lg:items-center">
+            <div className="min-w-0">
               <h3 className="font-bold text-[#0c1b22]">
                 Looking for a specific dental treatment?
               </h3>
-              <p className="mt-1 text-sm text-[#5b6f78]">
+              <p className="mt-1 text-sm leading-6 text-[#5b6f78]">
                 Explore all 44 services across our 10 treatment categories.
               </p>
             </div>
             <Link
               href="/treatments"
-              className="btn-cyan shrink-0 px-5 py-3 text-sm"
+              className="btn-cyan inline-flex min-h-11 w-full shrink-0 justify-center px-5 py-3 text-sm sm:w-auto"
             >
               View All Treatments <ArrowRight size={16} />
             </Link>
@@ -793,24 +844,25 @@ Please confirm whether this date and time are available. Thank you.`;
       {/* ABOUT AND WHY CHOOSE US */}
       <section
         id="about"
-        className="border-y border-[#e3ecee] bg-[#f5f9fa] py-16 md:py-22"
+        className="border-y border-[#e3ecee] bg-[#f5f9fa] py-14 sm:py-16 md:py-22"
       >
-        <div className="clinic-container grid items-center gap-12 lg:grid-cols-2">
-          <div className="relative">
+        <div className="clinic-container grid min-w-0 items-center gap-10 lg:grid-cols-2 lg:gap-12">
+          <div className="relative min-w-0">
             <div className="overflow-hidden rounded-3xl border border-[#dce8ec] bg-white shadow-lg">
               <img
                 src="/images/about-clinic.jpg"
-                alt="Dental consultation at Family Dental Care Herbertpur"
-                onError={(e) =>
+                alt="Dental consultation"
+                onError={(event) =>
                   applyFallbackImage(
-                    e,
+                    event,
                     "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=85"
                   )
                 }
-                className="h-[340px] w-full object-cover sm:h-[440px]"
+                className="h-64 w-full object-cover sm:h-[380px] lg:h-[440px]"
               />
             </div>
-            <div className="mt-4 rounded-2xl border border-[#e3ecee] bg-white p-5 shadow-lg sm:absolute sm:-bottom-5 sm:right-5 sm:mt-0">
+
+            <div className="mt-4 rounded-2xl border border-[#e3ecee] bg-white p-4 shadow-lg sm:absolute sm:-bottom-5 sm:right-4 sm:mt-0 sm:max-w-[85%] sm:p-5">
               <p className="text-base font-extrabold text-[#0b8799]">
                 Family Dental Care
               </p>
@@ -820,7 +872,7 @@ Please confirm whether this date and time are available. Thank you.`;
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span className="eyebrow-teal">ABOUT OUR CLINIC</span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0c1b22] sm:text-4xl">
               Dental Care That{" "}
@@ -829,23 +881,23 @@ Please confirm whether this date and time are available. Thank you.`;
             <p className="mt-5 text-sm leading-7 text-[#5b6f78] sm:text-base">
               Family Dental Care – Implant &amp; Orthodontic Center serves
               patients across Herbertpur, Vikasnagar, Paonta Sahib, and nearby
-              towns. We focus on gentle clinical procedures, honest diagnosis,
-              and personalized dental plans for every member of your family.
+              towns. We provide dental consultations and treatment options for
+              different dental needs.
             </p>
 
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="mt-7 grid gap-4 sm:grid-cols-2">
               {WHY_CHOOSE_FEATURES.map((item) => {
                 const Icon = item.icon;
 
                 return (
                   <div
                     key={item.title}
-                    className="flex gap-3.5 rounded-2xl border border-[#e3ecee] bg-white p-4 shadow-2xs"
+                    className="flex min-w-0 gap-3.5 rounded-2xl border border-[#e3ecee] bg-white p-4 shadow-sm"
                   >
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e6f7f9] text-[#0b8799]">
                       <Icon size={20} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-sm font-bold text-[#0c1b22]">
                         {item.title}
                       </h3>
@@ -860,7 +912,7 @@ Please confirm whether this date and time are available. Thank you.`;
 
             <Link
               href="/about"
-              className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#0b8799] transition-all hover:gap-3"
+              className="mt-7 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#0b8799] transition-all hover:gap-3"
             >
               Learn More About Our Clinic <ArrowRight size={17} />
             </Link>
@@ -871,7 +923,7 @@ Please confirm whether this date and time are available. Thank you.`;
       {/* DOCTORS */}
       <section
         id="doctors"
-        className="relative overflow-hidden bg-[#071013] py-16 text-white md:py-22"
+        className="relative overflow-hidden bg-[#071013] py-14 text-white sm:py-16 md:py-22"
       >
         <div
           className="absolute inset-0"
@@ -881,74 +933,67 @@ Please confirm whether this date and time are available. Thank you.`;
           }}
         />
 
-        <div className="clinic-container relative">
+        <div className="clinic-container relative min-w-0">
           <div className="mx-auto max-w-2xl text-center">
             <span className="eyebrow-cyan">OUR DENTAL TEAM</span>
             <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
               Meet Our <span className="text-[#22e5e5]">Doctors</span>
             </h2>
             <p className="mt-3.5 text-sm leading-7 text-slate-300">
-              Experienced dental professionals dedicated to comfortable,
-              evidence-based oral care.
+              Meet the dental doctors at Family Dental Care, Herbertpur.
             </p>
           </div>
 
-          <div className="mx-auto mt-10 grid max-w-3xl gap-6 md:grid-cols-2">
-            <article className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.05] p-7 text-center backdrop-blur-sm">
+          <div className="mx-auto mt-9 grid min-w-0 max-w-3xl gap-5 md:mt-10 md:grid-cols-2 md:gap-6">
+            <article className="flex min-w-0 flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.05] p-5 text-center backdrop-blur-sm sm:p-7">
               <div>
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-cyan-300/30 bg-cyan-300/10 text-[#22e5e5]">
                   <Stethoscope size={36} />
                 </div>
                 <h3 className="mt-5 text-xl font-extrabold">Dr. Ibrahim</h3>
-                <p className="mt-1.5 inline-block rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-0.5 text-xs font-bold text-[#22e5e5]">
+                <p className="mt-1.5 inline-block rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-xs font-bold text-[#22e5e5]">
                   BDS, MDS
-                </p>
-                <p className="mt-3.5 text-xs leading-6 text-slate-300">
-                  Specialist dental consultation, orthodontics, dental implants,
-                  and comprehensive oral rehabilitation.
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => handleSelectTreatment("", "Dr. Ibrahim")}
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-[#22e5e5] transition-colors hover:bg-[#22e5e5] hover:text-[#071013]"
+                className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-[#22e5e5] transition-colors hover:bg-[#22e5e5] hover:text-[#071013]"
               >
                 Book with Dr. Ibrahim <ArrowRight size={14} />
               </button>
             </article>
 
-            <article className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.05] p-7 text-center backdrop-blur-sm">
+            <article className="flex min-w-0 flex-col justify-between rounded-3xl border border-white/10 bg-white/[0.05] p-5 text-center backdrop-blur-sm sm:p-7">
               <div>
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-cyan-300/30 bg-cyan-300/10 text-[#22e5e5]">
                   <Stethoscope size={36} />
                 </div>
-                <h3 className="mt-5 text-xl font-extrabold">
+                <h3 className="mt-5 break-words text-xl font-extrabold">
                   Dr. Ishrat Jahan
                 </h3>
-                <p className="mt-1.5 inline-block rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-0.5 text-xs font-bold text-[#22e5e5]">
+                <p className="mt-1.5 inline-block rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-xs font-bold text-[#22e5e5]">
                   BDS
-                </p>
-                <p className="mt-3.5 text-xs leading-6 text-slate-300">
-                  General dentistry, restorative fillings, root canal care,
-                  preventive scaling, and family oral health.
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => handleSelectTreatment("", "Dr. Ishrat Jahan")}
-                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-[#22e5e5] transition-colors hover:bg-[#22e5e5] hover:text-[#071013]"
+                onClick={() =>
+                  handleSelectTreatment("", "Dr. Ishrat Jahan")
+                }
+                className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/10 px-4 py-2.5 text-xs font-bold text-[#22e5e5] transition-colors hover:bg-[#22e5e5] hover:text-[#071013]"
               >
                 Book with Dr. Ishrat Jahan <ArrowRight size={14} />
               </button>
             </article>
           </div>
 
-          <div className="mt-9 text-center">
+          <div className="mt-8 text-center">
             <Link
               href="/doctors"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#22e5e5] transition-all hover:gap-3"
+              className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-[#22e5e5] transition-all hover:gap-3"
             >
               View Full Doctor Profiles <ArrowRight size={16} />
             </Link>
@@ -957,20 +1002,20 @@ Please confirm whether this date and time are available. Thank you.`;
       </section>
 
       {/* GOOGLE REVIEWS */}
-      <section id="reviews" className="bg-white py-16 md:py-20">
-        <div className="clinic-container">
+      <section id="reviews" className="bg-white py-14 sm:py-16 md:py-20">
+        <div className="clinic-container min-w-0">
           <div className="mx-auto max-w-2xl text-center">
             <span className="eyebrow-teal">PATIENT FEEDBACK</span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0c1b22] sm:text-4xl">
               What Our <span className="text-[#0b8799]">Patients Say</span>
             </h2>
             <p className="mt-3.5 text-sm leading-7 text-[#5b6f78]">
-              Read verified patient reviews and directions on our Google
-              Business profile.
+              Read patient reviews and find directions on our Google Maps
+              listing.
             </p>
           </div>
 
-          <div className="mx-auto mt-9 max-w-2xl rounded-3xl border border-[#e3ecee] bg-[#f7fbfc] p-7 text-center sm:p-10">
+          <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-[#e3ecee] bg-[#f7fbfc] p-5 text-center sm:mt-9 sm:p-10">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#e6f7f9] text-[#0b8799]">
               <MessageCircle size={28} />
             </div>
@@ -978,15 +1023,15 @@ Please confirm whether this date and time are available. Thank you.`;
               Your Experience Matters
             </h3>
             <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-[#5b6f78]">
-              Visit our official Google Maps listing to check patient feedback
-              or leave a review after your visit to Family Dental Care.
+              Visit our Google Maps listing to check patient feedback or leave
+              a review after your visit to Family Dental Care.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex justify-center">
               <a
                 href="https://maps.app.goo.gl/FP9XAi5HY2YAALY39"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-cyan px-6 py-3 text-sm"
+                className="btn-cyan inline-flex min-h-11 w-full items-center justify-center gap-2 px-6 py-3 text-sm sm:w-auto"
               >
                 Read Google Reviews <ExternalLink size={15} />
               </a>
@@ -996,39 +1041,42 @@ Please confirm whether this date and time are available. Thank you.`;
       </section>
 
       {/* GALLERY PREVIEW */}
-      <section className="border-y border-[#e3ecee] bg-[#f5f9fa] py-16 md:py-20">
-        <div className="clinic-container">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
+      <section className="border-y border-[#e3ecee] bg-[#f5f9fa] py-14 sm:py-16 md:py-20">
+        <div className="clinic-container min-w-0">
+          <div className="flex min-w-0 flex-col justify-between gap-4 sm:flex-row sm:items-end sm:gap-5">
+            <div className="min-w-0">
               <span className="eyebrow-teal">OUR GALLERY</span>
               <h2 className="mt-3 text-3xl font-extrabold text-[#0c1b22] sm:text-4xl">
-                Inside <span className="text-[#0b8799]">Family Dental Care</span>
+                Inside{" "}
+                <span className="text-[#0b8799]">Family Dental Care</span>
               </h2>
               <p className="mt-2.5 max-w-xl text-sm leading-7 text-[#5b6f78]">
-                A clean, welcoming clinical environment designed for stress-free
-                visits.
+                Explore images related to our dental care environment.
               </p>
             </div>
+
             <Link
               href="/gallery"
-              className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[#0b8799] transition-all hover:gap-3"
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 text-sm font-bold text-[#0b8799] transition-all hover:gap-3"
             >
               Visit Full Gallery <ArrowRight size={17} />
             </Link>
           </div>
 
-          <div className="mt-9 grid gap-5 sm:grid-cols-3">
+          <div className="mt-8 grid min-w-0 gap-5 sm:mt-9 sm:grid-cols-2 lg:grid-cols-3">
             {GALLERY_HIGHLIGHTS.map((item) => (
               <div
                 key={item.title}
-                className="group overflow-hidden rounded-2xl border border-[#dce8ec] bg-white shadow-2xs"
+                className="group min-w-0 overflow-hidden rounded-2xl border border-[#dce8ec] bg-white shadow-sm"
               >
-                <div className="h-52 overflow-hidden bg-slate-100">
+                <div className="h-52 overflow-hidden bg-slate-100 sm:h-56">
                   <img
                     src={item.image}
                     alt={item.title}
                     loading="lazy"
-                    onError={(e) => applyFallbackImage(e, item.fallbackImage)}
+                    onError={(event) =>
+                      applyFallbackImage(event, item.fallbackImage)
+                    }
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
@@ -1036,7 +1084,9 @@ Please confirm whether this date and time are available. Thank you.`;
                   <h3 className="text-sm font-bold text-[#0c1b22]">
                     {item.title}
                   </h3>
-                  <p className="mt-1 text-xs text-[#5b6f78]">{item.subtitle}</p>
+                  <p className="mt-1 text-xs leading-5 text-[#5b6f78]">
+                    {item.subtitle}
+                  </p>
                 </div>
               </div>
             ))}
@@ -1045,8 +1095,8 @@ Please confirm whether this date and time are available. Thank you.`;
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="bg-white py-16 md:py-20">
-        <div className="clinic-container">
+      <section id="faq" className="bg-white py-14 sm:py-16 md:py-20">
+        <div className="clinic-container min-w-0">
           <div className="mx-auto max-w-2xl text-center">
             <span className="eyebrow-teal">FREQUENTLY ASKED QUESTIONS</span>
             <h2 className="mt-3 text-3xl font-extrabold text-[#0c1b22] sm:text-4xl">
@@ -1059,7 +1109,7 @@ Please confirm whether this date and time are available. Thank you.`;
             </p>
           </div>
 
-          <div className="mx-auto mt-10 max-w-3xl rounded-3xl border border-[#e3ecee] bg-[#f7fbfc] px-5 sm:px-8">
+          <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-[#e3ecee] bg-[#f7fbfc] px-4 sm:mt-10 sm:px-8">
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openFaq === index;
 
@@ -1072,9 +1122,9 @@ Please confirm whether this date and time are available. Thank you.`;
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
                     aria-expanded={isOpen}
-                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 py-4 text-left sm:gap-4 sm:py-5"
                   >
-                    <span className="text-sm font-bold text-[#0c1b22] sm:text-base">
+                    <span className="min-w-0 text-sm font-bold leading-6 text-[#0c1b22] sm:text-base">
                       {item.question}
                     </span>
                     <ChevronDown
@@ -1086,7 +1136,7 @@ Please confirm whether this date and time are available. Thank you.`;
                   </button>
 
                   {isOpen && (
-                    <p className="pb-5 text-sm leading-7 text-[#5b6f78]">
+                    <p className="break-words pb-5 text-sm leading-7 text-[#5b6f78]">
                       {item.answer}
                     </p>
                   )}
@@ -1100,7 +1150,7 @@ Please confirm whether this date and time are available. Thank you.`;
       {/* APPOINTMENT BOOKING */}
       <section
         id="appointment"
-        className="relative overflow-hidden bg-[#071013] py-16 text-white md:py-24"
+        className="relative scroll-mt-24 overflow-hidden bg-[#071013] py-14 text-white sm:py-16 md:py-24"
       >
         <div
           className="absolute inset-0"
@@ -1110,8 +1160,8 @@ Please confirm whether this date and time are available. Thank you.`;
           }}
         />
 
-        <div className="clinic-container relative grid items-center gap-10 lg:grid-cols-2">
-          <div>
+        <div className="clinic-container relative grid min-w-0 items-start gap-9 lg:grid-cols-2 lg:items-center lg:gap-10">
+          <div className="min-w-0">
             <span className="eyebrow-cyan">BOOK YOUR VISIT</span>
             <h2 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
               Ready to Take the First Step Towards a{" "}
@@ -1119,34 +1169,36 @@ Please confirm whether this date and time are available. Thank you.`;
             </h2>
             <p className="mt-5 max-w-lg text-sm leading-7 text-slate-300">
               Send your preferred date and treatment directly to Family Dental
-              Care on WhatsApp. Our team will confirm your slot shortly.
+              Care on WhatsApp. Our team will confirm availability.
             </p>
 
             <div className="mt-8 space-y-5">
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
                   <Phone size={22} />
                 </div>
-                <div>
-                  <p className="text-xs text-slate-400">Direct Clinic Helpline</p>
+                <div className="min-w-0">
+                  <p className="text-xs text-slate-400">
+                    Direct Clinic Helpline
+                  </p>
                   <a
                     href={`tel:${CLINIC_PHONE}`}
-                    className="text-base font-bold text-white hover:text-[#22e5e5]"
+                    className="break-words text-base font-bold text-white hover:text-[#22e5e5]"
                   >
                     {CLINIC_PHONE_DISPLAY}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
                   <Clock size={22} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs text-slate-400">
                     Open All 7 Days (Mon – Sun)
                   </p>
-                  <p className="font-bold text-white">
+                  <p className="break-words font-bold text-white">
                     9:30 AM – 2:00 PM &amp; 3:00 PM – 5:00 PM
                   </p>
                   <p className="text-xs text-slate-400">
@@ -1155,13 +1207,13 @@ Please confirm whether this date and time are available. Thank you.`;
                 </div>
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
+              <div className="flex min-w-0 items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-[#22e5e5]">
                   <MapPin size={22} />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs text-slate-400">Clinic Location</p>
-                  <p className="font-bold text-white">
+                  <p className="break-words font-bold text-white">
                     Dehradun Road, near Punjab &amp; Sind Bank
                   </p>
                   <p className="text-xs text-slate-400">
@@ -1172,25 +1224,25 @@ Please confirm whether this date and time are available. Thank you.`;
             </div>
           </div>
 
-          {/* Booking Card */}
-          <div className="rounded-3xl bg-white p-6 text-[#0c1b22] shadow-2xl sm:p-8">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e6f7f9] text-[#0b8799]">
+          {/* BOOKING CARD */}
+          <div className="w-full min-w-0 rounded-3xl bg-white p-4 text-[#0c1b22] shadow-2xl sm:p-7 lg:p-8">
+            <div className="mb-6 flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e6f7f9] text-[#0b8799]">
                 <CalendarDays size={22} />
               </div>
-              <div>
-                <h3 className="text-xl font-extrabold">
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold sm:text-xl">
                   Request an Appointment
                 </h3>
-                <p className="mt-0.5 text-xs text-[#5b6f78]">
-                  Takes 30 seconds · Sends straight to clinic WhatsApp
+                <p className="mt-0.5 text-xs leading-5 text-[#5b6f78]">
+                  Sends your request to clinic WhatsApp
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleBookingSubmit} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label
                     htmlFor="patient-name"
                     className="mb-1.5 block text-xs font-bold text-[#334b55]"
@@ -1208,20 +1260,22 @@ Please confirm whether this date and time are available. Thank you.`;
                       required
                       minLength={2}
                       maxLength={80}
+                      autoComplete="name"
                       placeholder="Full name"
                       value={form.name}
-                      onChange={(event) =>
+                      onChange={(event) => {
                         setForm({
                           ...form,
                           name: event.target.value,
-                        })
-                      }
-                      className="clinical-input py-3 pl-10 pr-3.5 text-sm"
+                        });
+                        setError("");
+                      }}
+                      className="clinical-input min-h-11 w-full min-w-0 py-3 pl-10 pr-3.5 text-sm"
                     />
                   </div>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="patient-phone"
                     className="mb-1.5 block text-xs font-bold text-[#334b55]"
@@ -1238,25 +1292,28 @@ Please confirm whether this date and time are available. Thank you.`;
                       type="tel"
                       required
                       inputMode="numeric"
+                      autoComplete="tel-national"
                       maxLength={10}
+                      pattern="[6-9][0-9]{9}"
                       placeholder="10-digit number"
                       value={form.phone}
-                      onChange={(event) =>
+                      onChange={(event) => {
                         setForm({
                           ...form,
                           phone: event.target.value
                             .replace(/\D/g, "")
                             .slice(0, 10),
-                        })
-                      }
-                      className="clinical-input py-3 pl-10 pr-3.5 text-sm"
+                        });
+                        setError("");
+                      }}
+                      className="clinical-input min-h-11 w-full min-w-0 py-3 pl-10 pr-3.5 text-sm"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label
                     htmlFor="patient-treatment"
                     className="mb-1.5 block text-xs font-bold text-[#334b55]"
@@ -1272,7 +1329,7 @@ Please confirm whether this date and time are available. Thank you.`;
                         treatment: event.target.value,
                       })
                     }
-                    className="clinical-input px-3.5 py-3 text-sm"
+                    className="clinical-input min-h-11 w-full min-w-0 px-3.5 py-3 text-sm"
                   >
                     <option value="">General Dental Checkup</option>
                     {TREATMENT_CATEGORIES.map((category) => (
@@ -1290,7 +1347,7 @@ Please confirm whether this date and time are available. Thank you.`;
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="patient-doctor"
                     className="mb-1.5 block text-xs font-bold text-[#334b55]"
@@ -1306,7 +1363,7 @@ Please confirm whether this date and time are available. Thank you.`;
                         doctor: event.target.value,
                       })
                     }
-                    className="clinical-input px-3.5 py-3 text-sm"
+                    className="clinical-input min-h-11 w-full min-w-0 px-3.5 py-3 text-sm"
                   >
                     <option value="">Any Available Doctor</option>
                     <option value="Dr. Ibrahim">
@@ -1319,21 +1376,24 @@ Please confirm whether this date and time are available. Thank you.`;
                 </div>
               </div>
 
-              {/* Date Selection with Quick Pills */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
+              {/* DATE SELECTION */}
+              <div className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="patient-date"
                     className="text-xs font-bold text-[#334b55]"
                   >
                     Preferred Date *
                   </label>
+
                   {todayDate && (
-                    <div className="flex gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setForm({ ...form, date: todayDate })}
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                        onClick={() =>
+                          setForm({ ...form, date: todayDate })
+                        }
+                        className={`min-h-8 rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${
                           form.date === todayDate
                             ? "bg-[#0b8799] text-white"
                             : "bg-[#e6f7f9] text-[#0b8799] hover:bg-[#d2f0f4]"
@@ -1341,12 +1401,13 @@ Please confirm whether this date and time are available. Thank you.`;
                       >
                         Today
                       </button>
+
                       <button
                         type="button"
                         onClick={() =>
                           setForm({ ...form, date: tomorrowDate })
                         }
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold transition-colors ${
+                        className={`min-h-8 rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${
                           form.date === tomorrowDate
                             ? "bg-[#0b8799] text-white"
                             : "bg-[#e6f7f9] text-[#0b8799] hover:bg-[#d2f0f4]"
@@ -1370,16 +1431,17 @@ Please confirm whether this date and time are available. Thank you.`;
                       date: event.target.value,
                     })
                   }
-                  className="clinical-input px-3.5 py-3 text-sm"
+                  className="clinical-input min-h-11 w-full min-w-0 px-3.5 py-3 text-sm"
                 />
               </div>
 
-              {/* Visual Time Session Selector */}
-              <div>
-                <span className="mb-1.5 block text-xs font-bold text-[#334b55]">
+              {/* TIME SESSION */}
+              <fieldset className="min-w-0">
+                <legend className="mb-2 text-xs font-bold text-[#334b55]">
                   Preferred Session *
-                </span>
-                <div className="grid grid-cols-2 gap-2.5">
+                </legend>
+
+                <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
                   {[
                     {
                       value: "Morning (9:30 AM – 2:00 PM)",
@@ -1393,14 +1455,19 @@ Please confirm whether this date and time are available. Thank you.`;
                     },
                   ].map((slot) => {
                     const selected = form.preferredTime === slot.value;
+
                     return (
                       <button
                         key={slot.value}
                         type="button"
+                        aria-pressed={selected}
                         onClick={() =>
-                          setForm({ ...form, preferredTime: slot.value })
+                          setForm({
+                            ...form,
+                            preferredTime: slot.value,
+                          })
                         }
-                        className={`rounded-xl border p-3 text-left transition-all ${
+                        className={`min-h-[66px] min-w-0 rounded-xl border p-3 text-left transition-all ${
                           selected
                             ? "border-[#0b8799] bg-[#e6f7f9] ring-1 ring-[#0b8799]"
                             : "border-[#dce7eb] bg-[#f7fbfc] hover:border-[#9ec8cf]"
@@ -1409,16 +1476,17 @@ Please confirm whether this date and time are available. Thank you.`;
                         <p className="text-xs font-extrabold text-[#0c1b22]">
                           {slot.title}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#5b6f78]">
+                        <p className="mt-1 break-words text-[11px] text-[#5b6f78]">
                           {slot.hours}
                         </p>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </fieldset>
 
-              <div>
+              {/* OPTIONAL MESSAGE */}
+              <div className="min-w-0">
                 <label
                   htmlFor="patient-message"
                   className="mb-1.5 block text-xs font-bold text-[#334b55]"
@@ -1427,7 +1495,7 @@ Please confirm whether this date and time are available. Thank you.`;
                 </label>
                 <textarea
                   id="patient-message"
-                  rows={2}
+                  rows={3}
                   maxLength={500}
                   placeholder="Briefly mention toothache, checkup, braces enquiry, etc."
                   value={form.message}
@@ -1437,14 +1505,15 @@ Please confirm whether this date and time are available. Thank you.`;
                       message: event.target.value,
                     })
                   }
-                  className="clinical-input resize-none px-3.5 py-2.5 text-sm"
+                  className="clinical-input min-h-20 w-full min-w-0 resize-y px-3.5 py-2.5 text-sm"
                 />
               </div>
 
               {error && (
                 <p
                   role="alert"
-                  className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600"
+                  aria-live="polite"
+                  className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold leading-5 text-red-600"
                 >
                   {error}
                 </p>
@@ -1452,7 +1521,7 @@ Please confirm whether this date and time are available. Thank you.`;
 
               <button
                 type="submit"
-                className="btn-cyan w-full py-3.5 text-sm shadow-md shadow-cyan-700/15"
+                className="btn-cyan inline-flex min-h-12 w-full items-center justify-center gap-2 px-4 py-3.5 text-sm shadow-md shadow-cyan-700/15"
               >
                 Send Request via WhatsApp
                 <Send size={16} />
@@ -1463,8 +1532,8 @@ Please confirm whether this date and time are available. Thank you.`;
                   size={14}
                   className="mt-0.5 shrink-0 text-[#0b8799]"
                 />
-                Clinic is closed 2:00 PM – 3:00 PM for lunch. Your slot is
-                confirmed once our team replies on WhatsApp.
+                Clinic is closed 2:00 PM – 3:00 PM for lunch. Your appointment
+                is confirmed only after the clinic team replies on WhatsApp.
               </p>
             </form>
           </div>
@@ -1472,8 +1541,8 @@ Please confirm whether this date and time are available. Thank you.`;
       </section>
 
       {/* CONTACT AND LOCATION */}
-      <section id="contact" className="bg-white py-16 md:py-20">
-        <div className="clinic-container">
+      <section id="contact" className="bg-white py-14 sm:py-16 md:py-20">
+        <div className="clinic-container min-w-0">
           <div className="mx-auto max-w-2xl text-center">
             <span className="eyebrow-teal">VISIT OUR CLINIC</span>
             <h2 className="mt-3 text-3xl font-extrabold text-[#0c1b22] sm:text-4xl">
@@ -1481,14 +1550,14 @@ Please confirm whether this date and time are available. Thank you.`;
               <span className="text-[#0b8799]">Help You Smile</span>
             </h2>
             <p className="mt-3 text-sm leading-7 text-[#5b6f78]">
-              Easy-to-reach location on Dehradun Road in Herbertpur with nearby
-              parking.
+              Find Family Dental Care on Dehradun Road, near Punjab &amp; Sind
+              Bank, Herbertpur.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-7 lg:grid-cols-2">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5 sm:col-span-2">
+          <div className="mt-8 grid min-w-0 gap-6 lg:mt-10 lg:grid-cols-2 lg:gap-7">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0 rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5 sm:col-span-2">
                 <MapPin size={24} className="text-[#0b8799]" />
                 <h3 className="mt-3 font-bold text-[#0c1b22]">
                   Clinic Address
@@ -1501,28 +1570,30 @@ Please confirm whether this date and time are available. Thank you.`;
                   href="https://maps.app.goo.gl/FP9XAi5HY2YAALY39"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#0b8799] hover:underline"
+                  className="mt-3 inline-flex min-h-9 items-center gap-2 text-sm font-bold text-[#0b8799] hover:underline"
                 >
                   <Navigation size={14} /> Open in Google Maps
                 </a>
               </div>
 
-              <div className="rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5">
+              <div className="min-w-0 rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5">
                 <Phone size={22} className="text-[#0b8799]" />
                 <h3 className="mt-3 text-sm font-bold text-[#0c1b22]">
                   Call Us
                 </h3>
                 <a
                   href={`tel:${CLINIC_PHONE}`}
-                  className="mt-1.5 inline-block text-sm font-bold text-[#0b8799] hover:underline"
+                  className="mt-1.5 inline-block break-words text-sm font-bold text-[#0b8799] hover:underline"
                 >
                   {CLINIC_PHONE_DISPLAY}
                 </a>
               </div>
 
-              <div className="rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5">
+              <div className="min-w-0 rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5">
                 <Mail size={22} className="text-[#0b8799]" />
-                <h3 className="mt-3 text-sm font-bold text-[#0c1b22]">Email</h3>
+                <h3 className="mt-3 text-sm font-bold text-[#0c1b22]">
+                  Email
+                </h3>
                 <a
                   href={`mailto:${CLINIC_EMAIL}`}
                   className="mt-1.5 inline-block break-all text-sm font-bold text-[#0b8799] hover:underline"
@@ -1531,13 +1602,14 @@ Please confirm whether this date and time are available. Thank you.`;
                 </a>
               </div>
 
-              <div className="rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5 sm:col-span-2">
+              <div className="min-w-0 rounded-2xl border border-[#e3ecee] bg-[#f7fbfc] p-5 sm:col-span-2">
                 <Clock size={22} className="text-[#0b8799]" />
                 <h3 className="mt-3 text-sm font-bold text-[#0c1b22]">
                   Opening Hours
                 </h3>
-                <p className="mt-1.5 text-sm text-[#5b6f78]">
-                  Monday – Sunday: 9:30 AM – 5:00 PM (Lunch: 2:00 PM – 3:00 PM)
+                <p className="mt-1.5 text-sm leading-6 text-[#5b6f78]">
+                  Monday – Sunday: 9:30 AM – 5:00 PM (Lunch: 2:00 PM – 3:00
+                  PM)
                 </p>
                 <p className="mt-1.5 text-xs font-semibold text-[#0b8799]">
                   Open all seven days · Including Sundays
@@ -1545,31 +1617,31 @@ Please confirm whether this date and time are available. Thank you.`;
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-[#dce7eb] bg-[#f7fbfc] shadow-sm">
+            <div className="min-w-0 overflow-hidden rounded-3xl border border-[#dce7eb] bg-[#f7fbfc] shadow-sm">
               <iframe
                 title="Family Dental Care location in Herbertpur"
                 src="https://www.google.com/maps?q=Family%20Dental%20Care%20Herbertpur%20Uttarakhand&output=embed"
-                width="100%"
-                height="350"
-                style={{ border: 0 }}
+                className="block h-[280px] w-full border-0 sm:h-[350px]"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 allowFullScreen
               />
-              <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-5">
-                <div>
-                  <p className="font-bold text-[#0c1b22]">
+
+              <div className="flex min-w-0 flex-col justify-between gap-4 bg-white p-4 sm:p-5 md:flex-row md:items-center">
+                <div className="min-w-0">
+                  <p className="break-words font-bold text-[#0c1b22]">
                     Family Dental Care – Implant &amp; Orthodontic Center
                   </p>
-                  <p className="text-xs text-[#5b6f78]">
+                  <p className="mt-1 text-xs leading-5 text-[#5b6f78]">
                     Dehradun Road, Herbertpur, Uttarakhand 248142
                   </p>
                 </div>
+
                 <a
                   href={`https://wa.me/${CLINIC_WHATSAPP}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-cyan px-4 py-2.5 text-xs"
+                  className="btn-cyan inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 px-4 py-2.5 text-xs md:w-auto"
                 >
                   <MessageCircle size={15} />
                   Chat on WhatsApp

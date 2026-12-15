@@ -40,6 +40,7 @@ const treatmentCategories = [
 
 export default function Header() {
   const pathname = usePathname();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [treatmentsOpen, setTreatmentsOpen] = useState(false);
 
@@ -48,39 +49,45 @@ export default function Header() {
     setTreatmentsOpen(false);
   };
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
     document.body.style.overflow = menuOpen ? "hidden" : "";
+
     return () => {
       document.body.style.overflow = "";
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    closeMenus();
+  }, [pathname]);
+
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
-    if (href.startsWith("/#")) return false;
     return pathname.startsWith(href);
   };
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
-      {/* Desktop Top Clinical Bar (32px) */}
+
+      {/* Desktop Information Bar */}
       <div className="hidden border-b border-slate-100 bg-[#071013] text-xs text-slate-300 lg:block">
         <div className="clinic-container flex h-8 items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin size={13} className="text-[#22e5e5]" />
+
+          <div className="flex min-w-0 items-center gap-5">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <MapPin size={13} className="shrink-0 text-[#22e5e5]" />
               Dehradun Road, near Punjab &amp; Sind Bank, Herbertpur
             </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock size={13} className="text-[#22e5e5]" />
+
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <Clock size={13} className="shrink-0 text-[#22e5e5]" />
               Mon–Sun: 9:30 AM – 5:00 PM (Lunch 2–3 PM)
             </span>
           </div>
 
           <a
             href="tel:+918057513449"
-            className="inline-flex items-center gap-1.5 font-semibold text-[#22e5e5] transition-colors hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#22e5e5] transition-colors hover:text-white"
           >
             <Phone size={13} />
             Call: +91 80575 13449
@@ -88,22 +95,25 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Main Header (88px) */}
-      <div className="clinic-container flex h-[88px] items-center justify-between gap-4">
-       {/* Logo */}
-          <Link
-            href="/"
-            onClick={closeMenus}
-            className="flex shrink-0 items-center"
-            aria-label="Family Dental Care Home"
-          >
-            <FamilyDentalCareLogo className="h-[76px] w-auto max-w-[280px] sm:h-[82px] sm:max-w-[320px] lg:h-[86px] lg:max-w-[340px]" />
-          </Link>
+      {/* Main Header */}
+      <div className="clinic-container flex h-[68px] items-center justify-between gap-2 sm:h-[76px] sm:gap-4 lg:h-[88px]">
+
+        {/* Responsive Logo */}
+        <Link
+          href="/"
+          onClick={closeMenus}
+          aria-label="Family Dental Care Home"
+          className="flex min-w-0 flex-1 items-center lg:flex-none"
+        >
+          <div className="flex w-full max-w-[190px] items-center sm:max-w-[230px] md:max-w-[260px] lg:max-w-[275px] xl:max-w-[300px]">
+            <FamilyDentalCareLogo className="block h-auto max-h-[51px] w-full max-w-full object-contain sm:max-h-[59px] md:max-h-[64px] lg:max-h-[72px]" />
+          </div>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-5 xl:gap-7 lg:flex"
+          className="hidden items-center gap-3 lg:flex xl:gap-5 2xl:gap-7"
         >
           {navLinks.slice(0, 2).map((link) => (
             <Link
@@ -119,7 +129,7 @@ export default function Header() {
             </Link>
           ))}
 
-          {/* Treatments Hover Dropdown */}
+          {/* Treatments Dropdown */}
           <div className="group relative">
             <Link
               href="/treatments"
@@ -130,18 +140,20 @@ export default function Header() {
               }`}
             >
               Treatments
+
               <ChevronDown
                 size={16}
                 className="transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
               />
             </Link>
 
-            {/* Dropdown Categories */}
             <div className="invisible absolute left-1/2 top-full z-50 w-[400px] -translate-x-1/2 translate-y-2 rounded-2xl border border-slate-200 bg-white p-3.5 opacity-0 shadow-2xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+
               <div className="mb-2 border-b border-slate-100 px-3 pb-2.5">
                 <p className="text-sm font-extrabold text-[#0c1b22]">
                   Explore Our Treatments
                 </p>
+
                 <p className="mt-0.5 text-xs text-slate-500">
                   44+ specialized dental services across 10 categories
                 </p>
@@ -189,7 +201,7 @@ export default function Header() {
         {/* Desktop Appointment Button */}
         <Link
           href="/appointment"
-          className="hidden shrink-0 items-center justify-center gap-2 rounded-full bg-[#0b8799] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#097282] lg:inline-flex"
+          className="hidden shrink-0 items-center justify-center gap-2 rounded-full bg-[#0b8799] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#097282] xl:px-5 xl:py-3 lg:inline-flex"
         >
           <CalendarCheck size={17} />
           Book Appointment
@@ -203,9 +215,9 @@ export default function Header() {
           }
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition-colors hover:border-[#0b8799] hover:bg-teal-50 hover:text-[#0b8799] lg:hidden"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition-colors hover:border-[#0b8799] hover:bg-teal-50 hover:text-[#0b8799] sm:h-11 sm:w-11 lg:hidden"
         >
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
@@ -213,9 +225,10 @@ export default function Header() {
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="max-h-[calc(100dvh-88px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 shadow-xl lg:hidden"
+          className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 shadow-xl sm:max-h-[calc(100dvh-76px)] sm:px-5 lg:hidden"
         >
           <div className="clinic-container flex flex-col gap-1">
+
             {navLinks.slice(0, 2).map((link) => (
               <Link
                 key={link.href}
@@ -289,23 +302,23 @@ export default function Header() {
               </Link>
             ))}
 
-            {/* Mobile Drawer CTAs */}
+            {/* Mobile Drawer Buttons */}
             <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-slate-100 pt-4">
               <a
                 href="tel:+918057513449"
                 onClick={closeMenus}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-2 py-3 text-xs font-bold text-slate-800 sm:gap-2 sm:text-sm"
               >
-                <Phone size={16} className="text-[#0b8799]" />
+                <Phone size={16} className="shrink-0 text-[#0b8799]" />
                 Call Clinic
               </a>
 
               <Link
                 href="/appointment"
                 onClick={closeMenus}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0b8799] px-4 py-3 text-sm font-bold text-white"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#0b8799] px-2 py-3 text-xs font-bold text-white sm:gap-2 sm:text-sm"
               >
-                <CalendarCheck size={16} />
+                <CalendarCheck size={16} className="shrink-0" />
                 Book Visit
               </Link>
             </div>
